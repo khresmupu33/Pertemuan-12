@@ -1,0 +1,426 @@
+<!--2572032 Khresmupu-->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum Diskusi - 2572032</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 8px 14px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .komen-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .user {
+            font-weight: bold;
+        }
+
+        .reply-box {
+            margin-left: 30px;
+            margin-top: 10px;
+            border-left: 3px solid #ddd;
+            padding-left: 15px;
+            display: none;
+        }
+
+        .reply-item {
+            background: #fafafa;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+        }
+
+        .reply-form {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .like-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+        }
+
+        .show-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+
+        .reply-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+        }
+
+        .send-btn {
+            background: #444;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Forum Diskusi JSON & Local Storage</h1>
+
+        <div class="card">
+
+            <h3>Tambah Komentar</h3>
+
+            <input type="text" id="user" placeholder="Nama">
+
+            <textarea id="komen" rows="4" placeholder="Tulis komentar..."></textarea>
+
+            <button class="send-btn" onclick="tambahkomen()">
+                Kirim Komentar
+            </button>
+
+        </div>
+
+        <div id="komenList"></div>
+
+    </div>
+
+    <script>
+        const Con_normal = [
+
+            {
+                id: 1,
+                user: "Andi",
+                komen: "Belajar JSON ternyata cukup mudah.",
+                suka: 5,
+                balasan: [
+                    {
+                        user: "Budi",
+                        komen: "Setuju sekali."
+                    },
+                    {
+                        user: "Sinta",
+                        komen: "JSON lebih enak dibaca."
+                    }
+                ]
+            },
+
+            {
+                id: 2,
+                user: "Rina",
+                komen: "Local Storage cocok untuk project kecil.",
+                suka: 2,
+                balasan: []
+            }
+
+        ];
+
+
+        let con_edit =
+            JSON.parse(
+                localStorage.getItem("con_edit")
+            )
+            || Con_normal;
+
+
+        function simpandata() {
+
+            localStorage.setItem(
+                "con_edit",
+                JSON.stringify(con_edit)
+            );
+
+        }
+
+
+        function edit() {
+
+            const container =
+                document.getElementById("komenList");
+
+            container.innerHTML = "";
+
+            con_edit.forEach(komen => {
+
+                const card =
+                    document.createElement("div");
+
+                card.className = "card";
+
+                card.innerHTML = `
+
+            <div class="komen-header">
+
+                <div class="user">
+                    ${komen.user}
+                </div>
+
+                <div>
+                    👍 ${komen.suka}
+                </div>
+
+            </div>
+
+            <p>${komen.komen}</p>
+
+            <button
+                class="like-btn"
+                onclick="sukakomen(${komen.id})">
+
+                Like
+            </button>
+
+            <button
+                class="show-btn"
+                onclick="balasankomen(${komen.id})">
+
+                Show balasan (${komen.balasan.length})
+            </button>
+
+            <button
+                class="reply-btn"
+                onclick="dtunjukanbalasan(${komen.id})">
+
+                Reply
+            </button>
+
+            <div
+                id="replyForm-${komen.id}"
+                class="reply-form">
+
+                <input
+                    type="text"
+                    id="replyName-${komen.id}"
+                    placeholder="Nama">
+
+                <textarea
+                    id="replyText-${komen.id}"
+                    rows="3"
+                    placeholder="Tulis reply..."></textarea>
+
+                <button
+                    class="send-btn"
+                    onclick="tambahbalasan(${komen.id})">
+
+                    Kirim Reply
+                </button>
+
+            </div>
+
+            <div
+                id="replyBox-${komen.id}"
+                class="reply-box">
+
+                ${komen.balasan.map(reply => `
+
+                    <div class="reply-item">
+
+                        <strong>
+                            ${reply.user}
+                        </strong>
+
+                        <p>
+                            ${reply.komen}
+                        </p>
+
+                    </div>
+
+                `).join("")}
+
+            </div>
+
+        `;
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+        function tambahkomen() {
+
+            const user =
+                document.getElementById("user").value;
+
+            const komenText =
+                document.getElementById("komen").value;
+
+            if (
+                user.trim() === "" ||
+                komenText.trim() === ""
+            ) {
+                alert("Isi semua field!");
+                return;
+            }
+
+            con_edit.unshift({
+
+                id: Date.now(),
+
+                user: user,
+
+                komen: komenText,
+
+                suka: 0,
+
+                balasan: []
+
+            });
+
+            simpandata();
+
+            edit();
+
+            document.getElementById("user").value = "";
+            document.getElementById("komen").value = "";
+
+        }
+
+
+
+        function sukakomen(id) {
+
+            const komen =
+                con_edit.find(
+                    c => c.id === id
+                );
+
+            komen.suka++;
+
+            simpandata();
+
+            edit();
+
+        }
+
+
+
+        function balasankomen(id) {
+
+            const box =
+                document.getElementById(
+                    `replyBox-${id}`
+                );
+
+            if (box.style.display === "block") {
+
+                box.style.display = "none";
+
+            } else {
+
+                box.style.display = "block";
+
+            }
+
+        }
+
+
+        function dtunjukanbalasan(id) {
+
+            const form =
+                document.getElementById(
+                    `replyForm-${id}`
+                );
+
+            if (form.style.display === "block") {
+
+                form.style.display = "none";
+
+            } else {
+
+                form.style.display = "block";
+
+            }
+
+        }
+
+
+        function tambahbalasan(id) {
+
+            const name =
+                document.getElementById(
+                    `replyName-${id}`
+                ).value;
+
+            const text =
+                document.getElementById(
+                    `replyText-${id}`
+                ).value;
+
+            if (
+                name.trim() === "" ||
+                text.trim() === ""
+            ) {
+                alert("Isi semua field!");
+                return;
+            }
+
+            const komen =
+                con_edit.find(
+                    c => c.id === id
+                );
+
+            komen.balasan.push({
+
+                user: name,
+
+                komen: text
+
+            });
+
+            simpandata();
+
+            edit();
+
+        }
+
+        edit();
+
+    </script>
+
+</body>
+
+</html>
